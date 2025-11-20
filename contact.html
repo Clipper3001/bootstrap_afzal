@@ -28,32 +28,20 @@
     <!-- TOAST Container-->
     <!-- Toast Container -->
     <div class="toast-container p-3 top-0 start-50 translate-middle-x">
-      
-      <!-- Toast -->
-      <div
-        id="msg-toast"
-        class="toast"
-        role="alert"
-        aria-live="assertive"
-        aria-atomic="true"
-        data-bs-autohide="true"
-        data-bs-delay="4000"
-      >
-        <div class="d-flex">
-          <div id="msg-toast-body" class="toast-body">
-            <!-- toast message display right here -->
-            Your message has been sent successfully! Let's TOAST!
-          </div>
- 
-          <button
-            type="button"
-            class="btn-close"
-            data-bs-dismiss="toast"
-            aria-label="Close"
-          ></button>
+
+        <!-- Toast -->
+        <div id="msg-toast" class="toast" role="alert" aria-live="assertive" aria-atomic="true" data-bs-autohide="true"
+            data-bs-delay="4000">
+            <div class="d-flex">
+                <div id="msg-toast-body" class="toast-body">
+                    <!-- toast message display right here -->
+                    Your message has been sent successfully! Let's TOAST!
+                </div>
+
+                <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
         </div>
-      </div>
-      
+
     </div>
 
 
@@ -107,7 +95,7 @@
 
             <!-- Email input -->
             <div class="mb-3">
-                <label class="form-label text-white fw-lighter" for="txtEmail">Email address</label>
+                <label class="form-label text-white fw-lighter for=" txtEmail">Email address</label>
 
                 <input type="email" id="txtEmail" class="form-control" placeholder="johndoe@example.com" required />
 
@@ -161,34 +149,189 @@
 
 
 
-    <!-- Internal Custom Script -->
+    <!-- Internal Script -->
     <script>
-        // custom for submitForm function to return alert on webpage
+
+        // A.Function 
         async function submitForm() {
-            
+            event.preventDefault();
+            // prevent the page refresh durng the form submission
+
+            // 1. create constants to capture the user's inputs
+            const email = document.getElementById("txtEmail");
+            const msg = document.getElementById("txtMessage");
+
+            // 2. get the toast on the page to store as objects
+            // msg-toast
+            // msg-toast-body
+            const toastElement = document.getElementById("msg-toast");
+            const toastBodyElement = document.getElementById("msg-toast-body");
+
+            // 3. trap unsuccessful event for txtEmail & txtMessage (if either are empty)
+            if (email.value === "" || msg.value === "") {
+                showToast({
+                    toastElement,
+                    toastBodyElement,
+                    bgColor: "danger",
+                    msg: "All inputs must not be empty.",
+                });
+                return;
+            }
+        }
+        // 4. trap an unsuccessful event for an invalid email address used
+        const emailRegex = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,4}$/;
+        if (!emailRegex.test(email.value)) {
+            showToast({
+                toastElement,
+                toastBodyElement,
+                bgColor: "danger",
+                msg: "Email is invalid. Please check again",
+            });
+            return;
         }
 
-        // TODO form validation
+        // 5.trap unsuccessful event for invalid characters used in the textarea: txtMessage
+        // reject special characters that may allow code injections scripts / sql injections
+        // only allow specific characters
+        const msgRegex = /^[a-zA-Z0-9\s.,!?'"-]*$/;
+        if (!msgRegex.test(msg.value)) {
+            showToast({
+                toastElement,
+                toastBodyElement,
+                bgColor: "danger",
+                msg: "Please input the correct message.",
+            });
 
-        // 1.create a function to capture the user inputs
-        const email = document.getElementById("txtEmail");
-        const msg = document.getElementById("txtMessage");
-
-        // 2. test the created toasts
-        const toast = document.getElementById("msg-toast");
-        const toastBootstrap = bootstrap.Toast.getOrCreateInstance(toast);
- 
-        toastBootstrap.show();
+            return;
+        }
 
 
+        // TODO - Asynchronuous Operation to submit the form to getform.io
+        // Fetch request to POST the email and message to getform.io account
 
-        // TODO - async operation to submit form to getform.io
+        const formData = { email: email.value, message: msg.value };
+
+        // implement a try/catch block (exception handling) to send our message data to an enpoint
+        try {
+
+            // wait for getform.io to return response before continuing. response stored here
+            const response = await fetch(
+                "https://getform.io/f/aolzvdvb", {
+                method: "post",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(formData)
+
+            }
+            );
+
+            // if response ok. infd user form is submitted
+            if (response.ok) {
+                // show toast
+                showToast({
+                    toastElement,
+                    toastBodyElement,
+                    bgColor: "Success",
+                    msg: "Message sent. Redirecting to homepage",
+                });
+
+                // redirect user back to homepage in 4secs
+                const sleep = (delay) =>
+                    new Promise((resolve) =>
+                        setTimeout(resolve, delay));
+
+                await sleep(4000);
+
+                // Redirect the user
+                var url = "/index.html";
+                window.location = url
+
+            } else {
+                // manage unsuccessfull situation
+                // show toast
+                showToast({
+                    toastElement,
+                    toastBodyElement,
+                    bgColor: "Success",
+                    msg: "Message sent. Redirecting to homepage",
+                });
+            }
+
+
+
+
+
+        } catch (error) {
+            // catch error (if request is not successful)
+
+
+        }
+
+
+
+
+
+
+
+
+        // B. Function
+        // showToast() takes in a parameter: Object
+        function showToast({ toastElement, toastBodyElement, bgColor, msg }) {
+
+
+
+
+
+
+
+
+            // Run bootstrap's toast to show activity outcome
+            const toastEl = toastElement;
+            const toastBody = toastBodyElement;
+
+
+
+            // Manipulate toastElement (toastEL) & toasttoastElementBody (toastBody)
+
+            // TODO: reset toastEL before adding /replacing color
+            toastEl.classList.remove('bg-success');
+            toastEl.classList.remove('bg-danger');
+            toastEl.classList.add(`bg-${bgColor}`);
+            toastEl.classList.add("text-white");
+            toastBody.textContent = msg;
+
+            // Create an new instance of a toast object
+            // and invoke the function from the toast object: show()
+            const toast = new bootstrap.Toast(toastEl);
+            toast.show();
+
+        }
+
+        // IFFE to render invalid feedback for each invalid input box
+        // Example starter JavaScript for disabling form submissions if there are invalid fields
+        (() => {
+            'use strict'
+
+            // Fetch all the forms we want to apply custom Bootstrap validation styles to
+            const forms = document.querySelectorAll('.needs-validation')
+
+            // Loop over them and prevent submission
+            Array.from(forms).forEach(form => {
+                form.addEventListener('submit', event => {
+                    if (!form.checkValidity()) {
+                        event.preventDefault()
+                        event.stopPropagation()
+                    }
+
+                    form.classList.add('was-validated')
+                }, false)
+            })
+        })()
+
 
 
 
 
     </script>
-
 </body>
 
 </html>
